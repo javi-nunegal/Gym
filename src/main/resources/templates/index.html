@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Panel Principal')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('suscripciones')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner de Bienvenida -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm">
+            <h1 class="h3 fw-bold mb-1">
+                Bienvenido, <span th:text="${usuario != null ? usuario.nombre : 'Socio MYGYM'}">Socio MYGYM</span>
+            </h1>
+            <p class="text-muted mb-0">Gestiona tu suscripción activa, consulta tus accesos y horarios de entrenamiento.</p>
+        </div>
+    </div>
+
+    <!-- Fila 2: Dos Columnas Principales -->
+    <div class="container pb-4">
+        <div class="row g-4">
+            <!-- Columna Izquierda: Mi Suscripción Actual -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card h-100 shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold mb-0">Mi Suscripción</h5>
+                        <span th:if="${suscripcionActiva != null}" class="badge bg-success">ACTIVA</span>
+                        <span th:unless="${suscripcionActiva != null}" class="badge bg-secondary">SIN SUSCRIPCIÓN</span>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <!-- Caso con suscripción activa -->
+                        <div th:if="${suscripcionActiva != null}">
+                            <div class="mb-3">
+                                <h4 class="text-primary fw-bold mb-1" th:text="${suscripcionActiva.nombrePlan}">Plan Anual</h4>
+                                <p class="text-muted small">Estado de la suscripción: <strong class="text-success" th:text="${suscripcionActiva.estado}">ACTIVA</strong></p>
+                            </div>
+                            <ul class="list-group list-group-flush mb-4">
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Fecha de inicio:</span>
+                                    <strong th:text="${#temporals.format(suscripcionActiva.fechaInicio, 'dd/MM/yyyy HH:mm')}">01/01/2026</strong>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Fecha de vencimiento:</span>
+                                    <strong th:text="${#temporals.format(suscripcionActiva.fechaFin, 'dd/MM/yyyy HH:mm')}">01/01/2027</strong>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Caso sin suscripción activa -->
+                        <div th:unless="${suscripcionActiva != null}" class="py-4 text-center">
+                            <div class="bs-icon-lg bs-icon-circle bs-icon-primary mx-auto mb-3 bs-icon text-muted bg-light">
+                                <svg class="bi bi-card-checklist" xmlns="http://www.w3.org/2000/svg" width="1.5em" height="1.5em" fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M14.5 3a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5zm-13-1A1.5 1.5 0 0 0 0 3.5v9A1.5 1.5 0 0 0 1.5 14h13a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 14.5 2z"/>
+                                    <path d="M7 5.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 1 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0M7 9.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m-1.496-.854a.5.5 0 0 1 0 .708l-1.5 1.5a.5.5 0 0 1-.708 0l-.5-.5a.5.5 0 0 1 .708-.708l.146.147 1.146-1.147a.5.5 0 0 1 .708 0"/>
+                                </svg>
+                            </div>
+                            <h5 class="fw-bold">No tienes ninguna suscripción activa</h5>
+                            <p class="text-muted small">Selecciona uno de nuestros planes disponibles en la sección inferior para comenzar a disfrutar del gimnasio.</p>
+                        </div>
+
+                        <!-- Botones de Acción (Button Group adaptado del diseño) -->
+                        <div th:if="${suscripcionActiva != null}" class="d-flex gap-2 mt-auto">
+                            <form th:action="@{/suscripciones/{id}/renovar(id=${suscripcionActiva.id})}" method="post" class="flex-grow-1">
+                                <button class="btn btn-primary w-100" type="submit">Renovar Plan</button>
+                            </form>
+                            <form th:action="@{/suscripciones/{id}/cancelar(id=${suscripcionActiva.id})}" method="post" class="flex-grow-1">
+                                <button class="btn btn-outline-danger w-100" type="submit" onclick="return confirm('¿Seguro que deseas cancelar tu suscripción activa?');">Cancelar Plan</button>
+                            </form>
+                        </div>
+                        <div th:unless="${suscripcionActiva != null}" class="mt-auto">
+                            <a href="#catalogo-planes" class="btn btn-primary w-100">Ver Planes Disponibles</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Horarios y Accesos -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card h-100 shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="card-title fw-bold mb-0">Horarios y Estado de Acceso</h5>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center mb-3">
+                                <span class="badge bg-primary me-2">Gimnasio Abierto</span>
+                                <span class="text-muted small">Control de aforo en tiempo real</span>
+                            </div>
+                            <ul class="list-group list-group-flush mb-4">
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Lunes a Viernes:</span>
+                                    <strong>06:00 - 23:00</strong>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Sábados y Domingos:</span>
+                                    <strong>08:00 - 20:00</strong>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Acceso a Sala de Musculación:</span>
+                                    <span class="text-success fw-bold">✓ Incluido</span>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Clases dirigidas:</span>
+                                    <span class="text-muted">Consulta tu plan contratado</span>
+                                </li>
+                            </ul>
+                        </div>
+                        <!-- Botón adaptado del diseño -->
+                        <div class="mt-auto">
+                            <a class="btn btn-primary w-100" th:href="@{/accesos}">Consultar Historial de Accesos</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 3: Catálogo de Planes Disponibles (Ancho Completo col-md-12) -->
+    <div class="container mb-5" id="catalogo-planes">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold mb-0">Planes de Suscripción Disponibles</h5>
+                        <span class="text-muted small">Elige tu plan y entrena sin límites</span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-4" th:if="${planes != null and !planes.isEmpty()}">
+                            <div class="col-md-4" th:each="plan : ${planes}">
+                                <div class="card h-100 border text-center p-3 shadow-none bg-light">
+                                    <div class="card-body d-flex flex-column">
+                                        <h5 class="fw-bold mb-2" th:text="${plan.nombre}">Plan Mensual</h5>
+                                        <h3 class="display-6 fw-bold text-primary mb-3">
+                                            <span th:text="${plan.precio}">29.99</span>€
+                                            <span class="fs-6 text-muted fw-normal">/ <span th:text="${plan.ciclo}">MENSUAL</span></span>
+                                        </h3>
+                                        <ul class="list-unstyled text-start small mb-4 flex-grow-1">
+                                            <li class="mb-2">
+                                                <span th:if="${plan.accesoSala}" class="text-success fw-bold">✓</span>
+                                                <span th:unless="${plan.accesoSala}" class="text-danger fw-bold">✗</span>
+                                                Acceso a sala de musculación
+                                            </li>
+                                            <li class="mb-2">
+                                                <span th:if="${plan.accesoClases}" class="text-success fw-bold">✓</span>
+                                                <span th:unless="${plan.accesoClases}" class="text-danger fw-bold">✗</span>
+                                                Clases dirigidas
+                                            </li>
+                                            <li class="mb-2 text-muted">
+                                                <span class="text-success fw-bold">✓</span>
+                                                Taquilla y vestuario
+                                            </li>
+                                        </ul>
+                                        <!-- Formulario para contratar este plan -->
+                                        <form th:action="@{/suscripciones/contratar}" method="post">
+                                            <input type="hidden" name="usuarioId" th:value="${usuario.id}">
+                                            <input type="hidden" name="planId" th:value="${plan.id}">
+                                            <button type="submit" class="btn btn-primary w-100">Contratar Plan</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Si no hay planes cargados -->
+                        <div th:unless="${planes != null and !planes.isEmpty()}" class="text-center py-4 text-muted">
+                            <p class="mb-0">No hay planes activos disponibles en este momento.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección Informativa: Próximamente Clases -->
+    <div class="container mb-5" id="proximamente-clases">
+        <div class="p-4 rounded border bg-white shadow-sm text-center">
+            <h5 class="fw-bold mb-1">Próximamente: Reserva de Clases Dirigidas</h5>
+            <p class="text-muted small mb-0">Estamos preparando el nuevo sistema para reservar clases de Spinning, Pilates, Yoga y CrossFit directamente desde tu panel.</p>
+        </div>
+    </div>
+</body>
+
+</html>

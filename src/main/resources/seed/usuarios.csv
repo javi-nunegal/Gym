@@ -1,0 +1,4 @@
+nombre,dni,email,password,pais,telefono
+Carlos Pérez,12345678A,carlos.perez@example.com,password123,España,600123456
+Ana Gómez,87654321B,ana.gomez@example.com,password123,España,611223344
+Lucía Martín,45678912C,lucia.martin@example.com,password123,España,622334455

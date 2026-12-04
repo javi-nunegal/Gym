@@ -1,0 +1,5 @@
+nombre,precio,ciclo,accesoSala,accesoClases,activo
+Plan Básico Mensual,29.99,MENSUAL,true,false,true
+Plan Completo Mensual,39.99,MENSUAL,true,true,true
+Plan Trimestral Pro,99.99,TRIMESTRAL,true,true,true
+Plan Anual VIP,349.99,ANUAL,true,true,true

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Gestión de Planes')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('planes')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Gestión de Planes</h1>
+                <p class="text-muted mb-0">
+                    Consulta el catálogo de tarifas, crea nuevos planes y activa o desactiva los existentes.
+                </p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/planes/nuevo}">Nuevo Plan</a>
+        </div>
+
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show mt-3 mb-0 shadow-sm" role="alert">
+            <span th:text="${exito}">Operación realizada correctamente.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    </div>
+
+    <!-- Fila 2: Listado de Planes -->
+    <div class="container mb-5">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title fw-bold mb-0">Planes de Suscripción</h5>
+                <span class="text-muted small" th:text="${planes.size() + ' plan(es)'}">0 plan(es)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${!planes.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Nombre</th>
+                                <th>Precio</th>
+                                <th>Ciclo</th>
+                                <th>Accesos</th>
+                                <th>Horario</th>
+                                <th>Estado</th>
+                                <th class="text-end pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="plan : ${planes}">
+                                <td class="ps-4 fw-semibold" th:text="${plan.nombre}">Plan Mensual</td>
+                                <td th:text="${#numbers.formatDecimal(plan.precio, 1, 2) + ' €'}">29.99 €</td>
+                                <td th:text="${plan.ciclo}">MENSUAL</td>
+                                <td class="small">
+                                    <span class="me-2">
+                                        <span th:if="${plan.accesoSala}" class="text-success fw-bold">✓</span>
+                                        <span th:unless="${plan.accesoSala}" class="text-danger fw-bold">✗</span>
+                                        Sala
+                                    </span>
+                                    <span>
+                                        <span th:if="${plan.accesoClases}" class="text-success fw-bold">✓</span>
+                                        <span th:unless="${plan.accesoClases}" class="text-danger fw-bold">✗</span>
+                                        Clases
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    <span th:if="${plan.horaInicio != null and plan.horaFin != null}"
+                                          th:text="${#temporals.format(plan.horaInicio, 'HH:mm') + ' - ' + #temporals.format(plan.horaFin, 'HH:mm')}">06:00 - 23:00</span>
+                                    <span th:unless="${plan.horaInicio != null and plan.horaFin != null}">Completo</span>
+                                </td>
+                                <td>
+                                    <span th:if="${plan.activo}" class="badge bg-success">ACTIVO</span>
+                                    <span th:unless="${plan.activo}" class="badge bg-secondary">INACTIVO</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-2">
+                                        <a th:href="@{/planes/{id}/editar(id=${plan.id})}" class="btn btn-outline-primary btn-sm">Editar</a>
+                                        <form th:if="${plan.activo}" th:action="@{/planes/{id}/desactivar(id=${plan.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Desactivar</button>
+                                        </form>
+                                        <form th:unless="${plan.activo}" th:action="@{/planes/{id}/activar(id=${plan.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-primary btn-sm">Activar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${planes.isEmpty()}" class="text-center py-5 text-muted">
+                    <p class="mb-0">No hay planes registrados todavía.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

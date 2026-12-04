@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Clases y Reservas')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('clases')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm">
+            <h1 class="h3 fw-bold mb-1">Clases Dirigidas y Reservas</h1>
+            <p class="text-muted mb-0">
+                Consulta las próximas sesiones disponibles, reserva tu plaza o apúntate a la lista de espera automática.
+            </p>
+        </div>
+
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show mt-3 mb-0 shadow-sm" role="alert">
+            <span th:text="${exito}">Operación realizada correctamente.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mt-3 mb-0 shadow-sm" role="alert">
+            <span th:text="${error}">No se pudo completar la operación.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    </div>
+
+    <!-- Fila 2: Próximas Clases Disponibles -->
+    <div class="container mb-4">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title fw-bold mb-0">Próximas Clases</h5>
+                <span class="text-muted small" th:text="${clases.size() + ' sesión(es) programada(s)'}">0 sesiones</span>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4" th:if="${!clases.isEmpty()}">
+                    <div class="col-md-6 col-lg-4" th:each="clase : ${clases}"
+                         th:with="miReserva=${reservasActivasPorClase[clase.id]}">
+                        <div class="card h-100 border bg-light shadow-none">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0" th:text="${clase.nombreActividad}">Spinning</h5>
+                                    <span th:if="${clase.plazasDisponibles > 0}" class="badge bg-success"
+                                          th:text="${clase.plazasDisponibles + ' libre(s)'}">10 libre(s)</span>
+                                    <span th:unless="${clase.plazasDisponibles > 0}" class="badge bg-warning text-dark">COMPLETA</span>
+                                </div>
+
+                                <p class="text-muted small mb-3" th:text="${clase.descripcionActividad}">Descripción de la actividad</p>
+
+                                <ul class="list-group list-group-flush small mb-4 flex-grow-1">
+                                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-muted">Fecha:</span>
+                                        <strong th:text="${#temporals.format(clase.fechaInicio, 'dd/MM/yyyy')}">01/01/2026</strong>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-muted">Horario:</span>
+                                        <strong th:text="${#temporals.format(clase.fechaInicio, 'HH:mm') + ' - ' + #temporals.format(clase.fechaFin, 'HH:mm')}">09:00 - 09:45</strong>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-muted">Sala:</span>
+                                        <strong th:text="${clase.nombreSala}">Sala Ciclo</strong>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-muted">Instructor:</span>
+                                        <strong th:text="${clase.nombreInstructor}">Carlos Ruiz</strong>
+                                    </li>
+                                    <li class="list-group-item bg-transparent px-0 d-flex justify-content-between">
+                                        <span class="text-muted">Plazas:</span>
+                                        <span>
+                                            <strong th:text="${clase.plazasOcupadas + ' / ' + clase.capacidad}">0 / 15</strong>
+                                            <span th:if="${clase.enEspera > 0}" class="text-muted" th:text="' (' + ${clase.enEspera} + ' en espera)'"></span>
+                                        </span>
+                                    </li>
+                                </ul>
+
+                                <!-- Estado y botón de acción para el socio -->
+                                <div class="mt-auto">
+                                    <div th:if="${miReserva != null}">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <span class="small text-muted">Tu estado:</span>
+                                            <span th:if="${miReserva.estado.name() == 'CONFIRMADA'}" class="badge bg-success">CONFIRMADA</span>
+                                            <span th:if="${miReserva.estado.name() == 'ESPERA'}" class="badge bg-warning text-dark">EN ESPERA</span>
+                                        </div>
+                                        <form th:action="@{/clases/reservas/{id}/cancelar(id=${miReserva.id})}" method="post">
+                                            <button type="submit" class="btn btn-outline-danger w-100"
+                                                    onclick="return confirm('¿Seguro que deseas cancelar tu reserva?');">
+                                                Cancelar Reserva
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <form th:if="${miReserva == null}" th:action="@{/clases/{id}/reservar(id=${clase.id})}" method="post">
+                                        <button type="submit"
+                                                th:class="${clase.plazasDisponibles > 0 ? 'btn btn-primary w-100' : 'btn btn-outline-primary w-100'}"
+                                                th:text="${clase.plazasDisponibles > 0 ? 'Reservar Plaza' : 'Unirme a Lista de Espera'}">
+                                            Reservar Plaza
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div th:if="${clases.isEmpty()}" class="text-center py-4 text-muted">
+                    <p class="mb-0">No hay clases próximas programadas en este momento.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila 3: Mis Reservas -->
+    <div class="container mb-5">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title fw-bold mb-0">Mis Reservas</h5>
+                <span class="text-muted small" th:text="${usuario.nombre}">Socio MYGYM</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${!misReservas.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Actividad</th>
+                                <th>Fecha y Hora</th>
+                                <th>Sala</th>
+                                <th>Instructor</th>
+                                <th>Estado</th>
+                                <th class="text-end pe-4">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="reserva : ${misReservas}">
+                                <td class="ps-4 fw-semibold" th:text="${reserva.nombreActividad}">Spinning</td>
+                                <td th:text="${#temporals.format(reserva.fechaInicioClase, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</td>
+                                <td class="text-muted" th:text="${reserva.nombreSala}">Sala Ciclo</td>
+                                <td class="text-muted" th:text="${reserva.nombreInstructor}">Carlos Ruiz</td>
+                                <td>
+                                    <span th:if="${reserva.estado.name() == 'CONFIRMADA'}" class="badge bg-success">CONFIRMADA</span>
+                                    <span th:if="${reserva.estado.name() == 'ESPERA'}" class="badge bg-warning text-dark">ESPERA</span>
+                                    <span th:if="${reserva.estado.name() == 'CANCELADA'}" class="badge bg-secondary">CANCELADA</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <form th:if="${reserva.estado.name() != 'CANCELADA'}"
+                                          th:action="@{/clases/reservas/{id}/cancelar(id=${reserva.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('¿Seguro que deseas cancelar esta reserva?');">
+                                            Cancelar
+                                        </button>
+                                    </form>
+                                    <span th:if="${reserva.estado.name() == 'CANCELADA'}" class="text-muted small">-</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${misReservas.isEmpty()}" class="text-center py-4 text-muted">
+                    <p class="mb-0">Todavía no has realizado ninguna reserva.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

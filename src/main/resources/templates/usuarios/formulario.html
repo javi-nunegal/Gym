@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Nuevo Socio')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Nuevo Socio</h1>
+                <p class="text-muted mb-0">
+                    Introduce los datos de acceso y contacto para dar de alta a un nuevo socio en el gimnasio.
+                </p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/usuarios}">Volver al Listado</a>
+        </div>
+    </div>
+
+    <!-- Fila 2: Formulario de Alta -->
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="card-title fw-bold mb-0">Datos del Socio</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div th:if="${error}" class="alert alert-danger py-2 mb-3 small" role="alert" th:text="${error}">
+                            Error al registrar el socio.
+                        </div>
+
+                        <form th:action="@{/usuarios/guardar}" th:object="${usuario}" method="post">
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="nombre" class="form-label small fw-bold text-muted">Nombre completo</label>
+                                    <input id="nombre" class="form-control" type="text" th:field="*{nombre}" placeholder="Ej. Laura Gómez" maxlength="50" autofocus>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="dni" class="form-label small fw-bold text-muted">DNI</label>
+                                    <input id="dni" class="form-control" type="text" th:field="*{dni}" placeholder="12345678A" maxlength="9">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}"></div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label small fw-bold text-muted">Contraseña</label>
+                                    <input id="password" class="form-control" type="password" th:field="*{password}" placeholder="Mínimo 6 caracteres">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="email" class="form-label small fw-bold text-muted">Email (opcional)</label>
+                                    <input id="email" class="form-control" type="email" th:field="*{email}" placeholder="socio@ejemplo.com">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="telefono" class="form-label small fw-bold text-muted">Teléfono (opcional)</label>
+                                    <input id="telefono" class="form-control" type="text" th:field="*{telefono}" placeholder="600123456">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="pais" class="form-label small fw-bold text-muted">País (opcional)</label>
+                                    <input id="pais" class="form-control" type="text" th:field="*{pais}" placeholder="España">
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary flex-grow-1" type="submit">Guardar Socio</button>
+                                <a class="btn btn-outline-secondary" th:href="@{/usuarios}">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

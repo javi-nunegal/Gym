@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head(${planId != null ? 'MYGYM - Editar Plan' : 'MYGYM - Nuevo Plan'})}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('planes')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1" th:text="${planId != null ? 'Editar Plan de Suscripción' : 'Nuevo Plan de Suscripción'}">Nuevo Plan de Suscripción</h1>
+                <p class="text-muted mb-0" th:text="${planId != null ? 'Modifica el precio, ciclo de facturación, accesos incluidos o franja horaria de esta tarifa.' : 'Define el precio, ciclo de facturación, accesos incluidos y franja horaria de la nueva tarifa.'}">
+                    Define el precio, ciclo de facturación, accesos incluidos y franja horaria de la nueva tarifa.
+                </p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/planes}">Volver al Listado</a>
+        </div>
+    </div>
+
+    <!-- Fila 2: Formulario de Alta / Edición -->
+    <div class="container mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="card-title fw-bold mb-0">Datos del Plan</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form th:action="${planId != null} ? @{/planes/{id}/actualizar(id=${planId})} : @{/planes/guardar}" th:object="${plan}" method="post">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label small fw-bold text-muted">Nombre del plan</label>
+                                <input id="nombre" class="form-control" type="text" th:field="*{nombre}" placeholder="Ej. Plan Premium Anual" maxlength="100" autofocus>
+                                <div class="text-danger small mt-1" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="precio" class="form-label small fw-bold text-muted">Precio (€)</label>
+                                    <input id="precio" class="form-control" type="number" step="0.01" min="0.01" th:field="*{precio}" placeholder="29.99">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="ciclo" class="form-label small fw-bold text-muted">Ciclo de facturación</label>
+                                    <select id="ciclo" class="form-select" th:field="*{ciclo}">
+                                        <option value="">-- Selecciona un ciclo --</option>
+                                        <option th:each="c : ${ciclos}" th:value="${c}" th:text="${c}">MENSUAL</option>
+                                    </select>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('ciclo')}" th:errors="*{ciclo}"></div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-muted d-block">Permisos y disponibilidad</label>
+                                <div class="d-flex flex-wrap gap-4 pt-1">
+                                    <div class="form-check">
+                                        <input id="accesoSala" class="form-check-input" type="checkbox" th:field="*{accesoSala}">
+                                        <label class="form-check-label" for="accesoSala">Acceso a sala de musculación</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input id="accesoClases" class="form-check-input" type="checkbox" th:field="*{accesoClases}">
+                                        <label class="form-check-label" for="accesoClases">Acceso a clases dirigidas</label>
+                                    </div>
+                                    <div class="form-check" th:if="${planId == null}">
+                                        <input id="activo" class="form-check-input" type="checkbox" th:field="*{activo}">
+                                        <label class="form-check-label" for="activo">Plan activo</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="horaInicio" class="form-label small fw-bold text-muted">Hora de inicio (opcional)</label>
+                                    <input id="horaInicio" class="form-control" type="datetime-local" th:field="*{horaInicio}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="horaFin" class="form-label small fw-bold text-muted">Hora de fin (opcional)</label>
+                                    <input id="horaFin" class="form-control" type="datetime-local" th:field="*{horaFin}">
+                                </div>
+                                <div class="col-12 mt-1">
+                                    <span class="text-muted small">Deja ambos campos vacíos si el plan permite acceso en horario completo.</span>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-primary flex-grow-1" type="submit" th:text="${planId != null ? 'Guardar Cambios' : 'Guardar Plan'}">Guardar Plan</button>
+                                <a class="btn btn-outline-secondary" th:href="@{/planes}">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Mis Pagos')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('pagos')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm">
+            <h1 class="h3 fw-bold mb-1">Mis Pagos</h1>
+            <p class="text-muted mb-0">
+                Consulta el historial de cobros generados automáticamente al contratar o renovar tus planes.
+            </p>
+        </div>
+    </div>
+
+    <!-- Fila 2: Resumen de Cuenta e Historial de Pagos -->
+    <div class="container mb-5">
+        <div class="row g-4">
+            <!-- Columna Izquierda: Resumen del Socio -->
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom">
+                        <h5 class="card-title fw-bold mb-0">Resumen de Cuenta</h5>
+                    </div>
+                    <div class="card-body d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-center py-3 mb-3 rounded bg-light border">
+                                <div class="bs-icon-lg bs-icon-circle bs-icon-primary mx-auto mb-2 bs-icon">
+                                    <svg class="bi bi-receipt" xmlns="http://www.w3.org/2000/svg" width="1.25em" height="1.25em" fill="currentColor" viewBox="0 0 16 16">
+                                        <path d="M1.92.506a.5.5 0 0 1 .434.14L3 1.293l.646-.647a.5.5 0 0 1 .708 0L5 1.293l.646-.647a.5.5 0 0 1 .708 0L7 1.293l.646-.647a.5.5 0 0 1 .708 0L9 1.293l.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .708 0l.646.647.646-.647a.5.5 0 0 1 .801.13l.5 1A.5.5 0 0 1 15 2v12a.5.5 0 0 1-.053.224l-.5 1a.5.5 0 0 1-.8.13L13 14.707l-.646.647a.5.5 0 0 1-.708 0L11 14.707l-.646.647a.5.5 0 0 1-.708 0L9 14.707l-.646.647a.5.5 0 0 1-.708 0L7 14.707l-.646.647a.5.5 0 0 1-.708 0L5 14.707l-.646.647a.5.5 0 0 1-.708 0L3 14.707l-.646.647a.5.5 0 0 1-.801-.13l-.5-1A.5.5 0 0 1 1 14V2a.5.5 0 0 1 .053-.224l.5-1a.5.5 0 0 1 .367-.27m.217 1.338L2 2.118v11.764l.137.274.51-.51a.5.5 0 0 1 .707 0l.646.647.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.646.646.646-.646a.5.5 0 0 1 .708 0l.509.509.137-.274V2.118l-.137-.274-.51.51a.5.5 0 0 1-.707 0L12 1.707l-.646.647a.5.5 0 0 1-.708 0L10 1.707l-.646.647a.5.5 0 0 1-.708 0L8 1.707l-.646.647a.5.5 0 0 1-.708 0L6 1.707l-.646.647a.5.5 0 0 1-.708 0L4 1.707l-.646.647a.5.5 0 0 1-.708 0z"/>
+                                        <path d="M3 4.5a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 1 1 0 1h-6a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m8-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5m0 2a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5"/>
+                                    </svg>
+                                </div>
+                                <div class="display-4 fw-bold text-primary lh-1 mb-1" th:text="${historialPagos.size()}">0</div>
+                                <p class="text-muted small mb-0">Pagos registrados</p>
+                            </div>
+
+                            <ul class="list-group list-group-flush mb-4">
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Titular:</span>
+                                    <strong th:text="${usuario.nombre}">Socio MYGYM</strong>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">DNI:</span>
+                                    <strong th:text="${usuario.dni}">12345678A</strong>
+                                </li>
+                                <li class="list-group-item px-0 d-flex justify-content-between">
+                                    <span class="text-muted">Último pago:</span>
+                                    <strong th:text="${!historialPagos.isEmpty() ? #temporals.format(historialPagos[0].fechaPago, 'dd/MM/yyyy HH:mm') : 'Sin registros'}">Sin registros</strong>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-auto">
+                            <a class="btn btn-primary w-100" th:href="@{/suscripciones}">Ver Mi Suscripción</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Mi Historial de Pagos -->
+            <div class="col-md-8">
+                <div class="card h-100 shadow-sm border">
+                    <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                        <h5 class="card-title fw-bold mb-0">Mi Historial de Pagos</h5>
+                        <span class="text-muted small" th:text="${usuario.nombre}">Socio MYGYM</span>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive" th:if="${!historialPagos.isEmpty()}">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Fecha</th>
+                                        <th>Concepto</th>
+                                        <th class="text-end pe-4">Importe</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="item : ${historialPagos}">
+                                        <td class="ps-4" th:text="${#temporals.format(item.fechaPago, 'dd/MM/yyyy HH:mm')}">01/01/2026 09:00</td>
+                                        <td th:text="${item.concepto}">Contratación de plan</td>
+                                        <td class="text-end pe-4 fw-semibold" th:text="${#numbers.formatDecimal(item.cantidad, 1, 2) + ' €'}">29.99 €</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div th:if="${historialPagos.isEmpty()}" class="text-center py-5 text-muted">
+                            <p class="mb-0">Todavía no tienes pagos registrados en tu historial.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

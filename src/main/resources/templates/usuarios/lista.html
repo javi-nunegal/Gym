@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html data-bs-theme="light" lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/head :: head('MYGYM - Gestión de Socios')}"></head>
+
+<body>
+    <!-- Navbar principal compartida -->
+    <div th:replace="~{fragments/navbar :: navbar('usuarios')}"></div>
+
+    <!-- Fila 1: Cabecera / Banner -->
+    <div class="container my-4">
+        <div class="p-4 p-md-5 rounded text-bg-light border shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Gestión de Socios</h1>
+                <p class="text-muted mb-0">
+                    Consulta el listado de socios registrados, da de alta nuevos usuarios o elimina registros.
+                </p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/usuarios/nuevo}">Nuevo Socio</a>
+        </div>
+
+        <div th:if="${exito}" class="alert alert-success alert-dismissible fade show mt-3 mb-0 shadow-sm" role="alert">
+            <span th:text="${exito}">Operación realizada correctamente.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show mt-3 mb-0 shadow-sm" role="alert">
+            <span th:text="${error}">No se pudo completar la operación.</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+    </div>
+
+    <!-- Fila 2: Listado de Socios -->
+    <div class="container mb-5">
+        <div class="card shadow-sm border">
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <h5 class="card-title fw-bold mb-0">Socios Registrados</h5>
+                <span class="text-muted small" th:text="${usuarios.size() + ' socio(s)'}">0 socio(s)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive" th:if="${!usuarios.isEmpty()}">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Nombre</th>
+                                <th>DNI</th>
+                                <th>Email</th>
+                                <th>Teléfono</th>
+                                <th>País</th>
+                                <th class="text-end pe-4">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="u : ${usuarios}">
+                                <td class="ps-4 fw-semibold" th:text="${u.nombre}">Socio MYGYM</td>
+                                <td th:text="${u.dni}">12345678A</td>
+                                <td class="text-muted" th:text="${u.email != null and !u.email.isBlank() ? u.email : '-'}">-</td>
+                                <td class="text-muted" th:text="${u.telefono != null and !u.telefono.isBlank() ? u.telefono : '-'}">-</td>
+                                <td class="text-muted" th:text="${u.pais != null and !u.pais.isBlank() ? u.pais : '-'}">-</td>
+                                <td class="text-end pe-4">
+                                    <form th:action="@{/usuarios/{id}/eliminar(id=${u.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                onclick="return confirm('¿Seguro que deseas eliminar este socio?');">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div th:if="${usuarios.isEmpty()}" class="text-center py-5 text-muted">
+                    <p class="mb-0">No hay socios registrados todavía.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
